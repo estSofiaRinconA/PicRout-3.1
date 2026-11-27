@@ -14,3 +14,8 @@
 - Configurada recuperacion mediante OTP de seis digitos.
 - Backend desplegado en Render.
 - Android conectado a Supabase mediante API REST.
+
+## Fase 02 - Implementación pendiente de aprobación
+- Navegación principal, inicio, rutinas y formulario con vista previa validada.
+- Consultas protegidas, estados temporales y esquema SQL de lectura exclusiva.
+- Sin cambios en dependencias ni credenciales.

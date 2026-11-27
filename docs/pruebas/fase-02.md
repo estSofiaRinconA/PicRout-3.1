@@ -1,0 +1,2 @@
+# Pruebas fase 02
+Pruebas locales de servicios: ver _entrega/PRUEBAS.md. HTTP Express, Android, SQL real, Render, aislamiento entre usuarios y regresión real pendientes. No confundir datos de prueba con datos de usuario. Para validar estados y listado no vacío, usar una cuenta de prueba y filas de demostración identificadas, creadas por administrador en SQL Editor; eliminar al terminar. El cliente no puede insertar filas ni otorgar puntos.

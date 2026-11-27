@@ -1,0 +1,65 @@
+package com.picrout.app.ui.home
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.font.FontWeight
+import com.picrout.app.data.repositories.AuthViewModel
+import com.picrout.app.ui.profile.ProfileScreen
+import com.picrout.app.ui.routines.CreateRoutineScreen
+import com.picrout.app.ui.theme.*
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import android.os.SystemClock
+import kotlinx.coroutines.delay
+
+@Composable fun MainShell(vm:AuthViewModel){
+ var tab by rememberSaveable { mutableStateOf(0) }
+ LaunchedEffect(Unit){ if(!vm.busy)vm.loadRoutines() else { while(vm.busy)delay(100);vm.loadRoutines() } }
+ BackHandler(tab!=0&&!vm.busy){tab=0}
+ Scaffold(containerColor=Background,bottomBar={NavigationBar(containerColor=androidx.compose.ui.graphics.Color.White){
+  listOf("Inicio","Rutinas","Añadir","Tienda","Perfil").forEachIndexed { i,label ->
+   NavigationBarItem(selected=tab==i,onClick={if(!vm.busy){tab=i;if(i==2)vm.clearPreview();if(i==0||i==1)vm.loadRoutines()}},enabled=!vm.busy,icon={if(i==2)Surface(color=Primary,shape=MaterialTheme.shapes.large){Text("+",Modifier.padding(horizontal=14.dp,vertical=4.dp),style=MaterialTheme.typography.titleLarge,color=androidx.compose.ui.graphics.Color.White)}else Text(listOf("⌂","☷","+","☆","○")[i],style=MaterialTheme.typography.titleLarge)},label={Text(label)})
+  }
+ }}){padding->Box(Modifier.fillMaxSize().padding(padding)){
+  when(tab){4->ProfileScreen(vm);2->CreateRoutineScreen(vm);3->Column(Modifier.padding(20.dp)){Text("Tienda",style=MaterialTheme.typography.headlineMedium);Text("Disponible en la fase 04. No hay canjes habilitados.")};else->RoutineDashboard(vm,tab==0){tab=2;vm.clearPreview()}}
+ }}
+}
+@Composable private fun RoutineDashboard(vm:AuthViewModel,home:Boolean,create:()->Unit){
+ val snapshot=vm.today
+ var now by remember(snapshot){mutableStateOf(snapshot?.let{Instant.parse(it.serverNow).toEpochMilli()}?:0L)}
+ LaunchedEffect(snapshot){if(snapshot!=null){val base=Instant.parse(snapshot.serverNow).toEpochMilli();val tick=SystemClock.elapsedRealtime();while(true){now=base+SystemClock.elapsedRealtime()-tick;delay(1000)}}}
+ Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),verticalArrangement=Arrangement.spacedBy(14.dp)){
+  Text(if(home)"PicRout" else "Mis rutinas",style=MaterialTheme.typography.headlineMedium,color=Primary,fontWeight=FontWeight.Bold)
+  if(home){Text("¡Hola, ${vm.profile?.name.orEmpty()}!",style=MaterialTheme.typography.titleLarge);Text("Convierte tu día a día en tu mejor racha",color=Muted);Card(Modifier.fillMaxWidth()){Column(Modifier.padding(16.dp)){Text("Rachas y puntos",fontWeight=FontWeight.Bold);Text("Disponibles en fase 04")}}}
+  Row(verticalAlignment=Alignment.CenterVertically){Text(if(home)"Rutinas de hoy" else "Actividades programadas",Modifier.weight(1f),style=MaterialTheme.typography.titleMedium);TextButton(onClick={vm.loadRoutines()},enabled=!vm.busy){Text("Actualizar")}}
+  if(vm.busy)LinearProgressIndicator(Modifier.fillMaxWidth())
+  if(vm.routineError){Text(vm.message.ifBlank{"No fue posible consultar las rutinas."},color=Error);Button(onClick={vm.loadRoutines()},enabled=!vm.busy){Text("Reintentar")}}
+  else if(snapshot==null){if(!vm.busy)Text("Consulta pendiente.")}
+  else if(home){
+   if(snapshot.occurrences.isEmpty())Text("No tienes actividades programadas para hoy.",color=Muted)
+   snapshot.occurrences.forEach{r->
+    val start=Instant.parse(r.start).toEpochMilli();val end=Instant.parse(r.end).toEpochMilli();val deadline=Instant.parse(r.deadline).toEpochMilli()
+    val state=when {r.status in listOf("completed","verifying","technical_error","missed")->r.status;now>=deadline->"missed";r.status=="rejected"->r.status;now>=end->"awaiting_evidence";now>=start->"in_progress";else->"scheduled"}
+    val target=when(state){"scheduled"->start;"in_progress"->end;"awaiting_evidence","rejected"->deadline;else->0L}
+    val seconds=((target-now).coerceAtLeast(0)+999)/1000
+    Card(Modifier.fillMaxWidth()){Column(Modifier.padding(16.dp),verticalArrangement=Arrangement.spacedBy(4.dp)){Text(r.name,fontWeight=FontWeight.Bold);Text("${localTime(r.start)} – ${localTime(r.end)}");Text(statusLabel(state),color=Primary);if(target>0)Text("Restante: %02d:%02d:%02d".format(seconds/3600,seconds%3600/60,seconds%60))}}
+   }
+  }else{
+   if(vm.routines.isEmpty())Text("Aún no tienes rutinas guardadas.",color=Muted)
+   vm.routines.forEach{r->Card(Modifier.fillMaxWidth()){Column(Modifier.padding(16.dp),verticalArrangement=Arrangement.spacedBy(5.dp)){Text(r.name,fontWeight=FontWeight.Bold);Text(r.description);Text("Categoría: ${r.category?:"Pendiente de análisis"}");Text("Método: ${r.method?.let{methodLabel(it)}?:"Pendiente de análisis"}");r.points?.let{Text("$it puntos previstos")};r.schedules.forEach{s->Text("${listOf("Lun","Mar","Mié","Jue","Vie","Sáb","Dom")[s.weekday-1]} · ${s.startTime.take(5)} · ${s.duration} min")}}}}
+  }
+  Button(onClick=create,enabled=!vm.busy,modifier=Modifier.fillMaxWidth()){Text("Añadir rutina")}
+  Text("La creación definitiva estará disponible con la IA en fase 03.",color=Muted,style=MaterialTheme.typography.bodySmall)
+ }
+}
+private fun localTime(value:String)=Instant.parse(value).atZone(ZoneId.of("America/Bogota")).format(DateTimeFormatter.ofPattern("dd/MM HH:mm"))
+private fun statusLabel(s:String)=when(s){"scheduled"->"Programada";"in_progress"->"En progreso";"awaiting_evidence"->"Pendiente de evidencia";"verifying"->"Analizando";"rejected"->"Evidencia no aceptada";"completed"->"Completada";"missed"->"No completada";"technical_error"->"Error técnico";else->s}
+private fun methodLabel(s:String)=when(s){"single_photo"->"Foto única";"before_after"->"Antes y después";"quiz"->"Cuestionario";else->"Pendiente"}

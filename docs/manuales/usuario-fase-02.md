@@ -1,0 +1,2 @@
+# Usuario fase 02
+Después del login aparece Inicio. Usa la barra inferior para Inicio, Rutinas, Añadir, Tienda o Perfil. En Añadir escribe nombre y descripción, selecciona días, ingresa hora de 24 horas y minutos. Valida horario; el servidor devuelve la hora final, incluso si cruza medianoche. No se guarda ni se asigna método todavía. Actualizar en Inicio/Rutinas consulta el servidor. Tienda y recompensas pendientes de fase 04. Perfil y cierre de sesión conservados.

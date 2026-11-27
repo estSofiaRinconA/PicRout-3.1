@@ -1,0 +1,2 @@
+# Diseño fase 02
+Material 3 y tema existente sin cambios. Inicio: saludo, rachas/puntos marcados pendientes, lista diaria y contador. Rutinas: lista real o vacío. Añadir: campos y chips de días, hora final, validar horario. Tienda: placeholder explícito. Perfil: pantalla anterior dentro de navegación. Carga y reintento. Iconos textuales provisionales para evitar dependencias; revisar tamaños y accesibilidad en dispositivo. Capturas reales pendientes.
