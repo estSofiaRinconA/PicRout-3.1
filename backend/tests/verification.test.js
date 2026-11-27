@@ -1,0 +1,17 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {decodePhoto,validateVerdict,validateQuiz,verificationService} from '../src/services/verification.js';
+import {provider} from '../src/services/provider.js';
+const id='12345678-1234-1234-1234-123456789abc';
+const sample=()=>({safe:true,questions:Array.from({length:5},(_,i)=>({question:`Pregunta ${i+1}`,options:['A','B','C','D'],correct_index:2}))});
+test('veredicto aceptado normalizado',()=>assert.deepEqual(validateVerdict({safe:true,accepted:true,reason:'Objeto ordenado.'}),{result:'accepted',reason:'Objeto ordenado.',correction:null}));
+test('rechazo requiere corrección',()=>assert.throws(()=>validateVerdict({safe:true,accepted:false,reason:'No visible'}),{status:503}));
+test('evidencia insegura se rechaza incluso si IA acepta',()=>assert.equal(validateVerdict({safe:false,accepted:true,reason:'x'}).result,'rejected'));
+test('cuestionario válido cinco preguntas',()=>assert.equal(validateQuiz(sample()).length,5));
+test('cuestionario rechaza respuestas fuera de rango',()=>{const x=sample();x.questions[0].correct_index=4;assert.throws(()=>validateQuiz(x),{status:503});});
+test('cuestionario rechaza opciones duplicadas',()=>{const x=sample();x.questions[0].options=['A','a','C','D'];assert.throws(()=>validateQuiz(x),{status:503});});
+test('fotografía inválida no llega a almacenamiento',()=>assert.throws(()=>decodePhoto('AAAA'),{status:400}));
+test('foto sin confirmación de privacidad no llega al servidor IA',async()=>assert.rejects(verificationService(()=>{throw Error('unexpected')},{},()=>{}).photo({id:'owner'},id,{stage:'final',image:'AAAA'}),{status:400}));
+test('recurso ajeno no se consulta fuera del propietario',async()=>assert.rejects(verificationService(async path=>{assert.match(path,/user_id=eq.owner/);return []},{},()=>{}).get({id:'owner'},id),{status:404}));
+test('envío de quiz rechaza respuestas parciales',async()=>assert.rejects(verificationService(()=>{throw Error('unexpected')},{},()=>{}).quiz({id:'owner'},id,{action:'submit',round:1,answers:[0]}),{status:400}));
+test('Groq utiliza modelo solicitado y formato multimodal',async()=>{const g=provider({AI_PROVIDER_APPROVED:'true',GROQ_API_KEY:'fake'},async(url,o)=>{assert.equal(String(url),'https://api.groq.com/openai/v1/chat/completions');assert.equal(o.headers.Authorization,'Bearer fake');const b=JSON.parse(o.body);assert.equal(b.model,'qwen/qwen3.8-27b');assert.equal(b.response_format.type,'json_object');assert.equal(b.messages[1].content.length,3);assert.equal(b.messages[1].content[1].image_url.url,'data:image/jpeg;base64,AAAA');return {ok:true,json:async()=>({choices:[{finish_reason:'stop',message:{content:'{"safe":true}'}}]})};});assert.deepEqual(await g('test',{},['AAAA','BBBB']),{safe:true});});
+test('Groq rechaza resultado truncado',async()=>assert.rejects(provider({AI_PROVIDER_APPROVED:'true',GROQ_API_KEY:'fake'},async()=>({ok:true,json:async()=>({choices:[{finish_reason:'length',message:{content:'{}'}}]})}))('test',{}),{status:503}));

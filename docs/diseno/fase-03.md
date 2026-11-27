@@ -1,0 +1,2 @@
+# Interfaces fase 03
+Se conserva Material 3 y la navegación aprobada. Formulario: botón Analizar con IA, tarjeta de categoría/método/puntos, confirmación. Inicio: acción Ver actividad/evidencia, estado y contador. Verificación: cámara nativa, vista previa, confirmación de privacidad, reintento y actualización; foto inicial recuperable, quiz con indicador de progreso y opciones; resultado aceptado/rechazado/técnico con texto. No se han obtenido capturas de Android compilado.

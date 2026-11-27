@@ -34,3 +34,9 @@
 - Datos de demostración eliminados.
 - Sin vulnerabilidades npm detectadas.
 - Sin ZIP de corrección.
+
+## Fase 03 — candidato para pruebas
+- Groq Qwen 3.8, análisis seguro y creación transaccional.
+- Ocurrencias, evidencia fotográfica privada, comparación y cuestionarios.
+- Pantallas Android y rutas protegidas; puntos previstos sin abono.
+- 54 pruebas de servicios superadas; HTTP, SQL, Android e IA real pendientes.

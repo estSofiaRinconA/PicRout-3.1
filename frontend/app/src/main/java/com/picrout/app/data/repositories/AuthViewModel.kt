@@ -29,7 +29,7 @@ class AuthViewModel(application: Application): AndroidViewModel(application) {
     private fun bearer()="Bearer "+requireNotNull(session).access
     private suspend fun <T> authorized(block:suspend (String)->T):T {
         try{return block(bearer())}catch(e:HttpException){if(e.code()!=401)throw e}
-        try{save(api.refresh(mapOf("refresh_token" to requireNotNull(session).refresh)))}catch(e:HttpException){if(e.code()==401){store.clear();session=null;profile=null;routines=emptyList();today=null;preview=null;routineError=false;screen="login"};throw e}
+        try{save(api.refresh(mapOf("refresh_token" to requireNotNull(session).refresh)))}catch(e:HttpException){if(e.code()==401){store.clear();session=null;profile=null;routines=emptyList();today=null;preview=null;analysis=null;verification=null;initialImage=null;routineError=false;screen="login"};throw e}
         return block(bearer())
     }
     var routines by mutableStateOf<List<Routine>>(emptyList());private set
@@ -42,7 +42,27 @@ class AuthViewModel(application: Application): AndroidViewModel(application) {
         catch(e:Exception){routineError=true;throw e}
     }
     fun previewRoutine(draft:RoutineDraft)=launch { preview=null;preview=authorized{api.preview(it,draft)} }
-    fun clearPreview(){preview=null}
+    var analysis by mutableStateOf<RoutineAnalysis?>(null);private set
+    var verification by mutableStateOf<Verification?>(null);private set
+    var initialImage by mutableStateOf<String?>(null);private set
+    fun analyzeRoutine(draft:RoutineDraft)=launch { analysis=null;preview=null;analysis=authorized{api.analyze(it,draft)} }
+    fun createAnalyzedRoutine(onCreated:()->Unit)=launch {
+        val id=analysis?.id ?: return@launch
+        authorized{api.createRoutine(it,mapOf("analysis_id" to id))};analysis=null;preview=null;message="Rutina guardada."
+        onCreated()
+        try {routines=authorized{api.routines(it)}.routines;today=authorized{api.today(it)};routineError=false}
+        catch(e:Exception){routineError=true;throw e}
+    }
+    fun openVerification(occurrenceId:String)=launch {verification=null;initialImage=null;verification=authorized{api.startVerification(it,mapOf("occurrence_id" to occurrenceId))}}
+    fun closeVerification(){if(!busy){verification=null;initialImage=null;message=""}}
+    fun refreshVerification()=launch {val id=verification?.id ?: return@launch;verification=authorized{api.verification(it,id)}}
+    fun loadInitialPhoto()=launch {val id=verification?.id ?: return@launch;initialImage=authorized{api.initialPhoto(it,id)}.image}
+    fun sendEvidence(stage:String,image:String)=launch {val id=verification?.id ?: return@launch;verification=authorized{api.sendPhoto(it,id,PhotoPayload(stage,image,true))}}
+    fun retryEvidence()=launch {val id=verification?.id ?: return@launch;verification=authorized{api.retry(it,id)}}
+    fun generateQuiz()=launch {val id=verification?.id ?: return@launch;verification=authorized{api.quiz(it,id,QuizPayload("generate"))}}
+    fun submitQuiz(round:Int,answers:List<Int>)=launch {val id=verification?.id ?: return@launch;verification=authorized{api.quiz(it,id,QuizPayload("submit",round,answers))}}
+    fun clearPreview(){preview=null;analysis=null}
+
     init { if(session!=null) restore() }
     fun restore()=launch { try{profile=authorized{api.profile(it)};screen="profile"}catch(e:Exception){if(screen!="login")screen="loading";throw e} }
     fun login(email:String,password:String)=launch{save(api.login(mapOf("email" to email.trim(),"password" to password)));screen="loading";profile=authorized{api.profile(it)};screen="profile"}
@@ -50,5 +70,5 @@ class AuthViewModel(application: Application): AndroidViewModel(application) {
     fun forgot(email:String)=launch{val normalized=email.trim();message=api.forgot(mapOf("email" to normalized)).message;recoveryEmail=normalized;codeSent=true}
     fun reset(code:String,password:String)=launch{message=api.reset(mapOf("email" to recoveryEmail,"code" to code.trim(),"new_password" to password)).message;screen="login";codeSent=false;recoveryEmail=""}
     fun update(name:String)=launch{profile=authorized{api.update(it,mapOf("name" to name))};message="Perfil actualizado."}
-    fun logout()=launch{try{if(session!=null)authorized{api.logout(it)};message="Sesión cerrada."}catch(e:CancellationException){throw e}catch(_:Exception){message="Sesión local cerrada; no se pudo confirmar el cierre remoto."}finally{store.clear();session=null;profile=null;routines=emptyList();today=null;preview=null;routineError=false;screen="login"}}
+    fun logout()=launch{try{if(session!=null)authorized{api.logout(it)};message="Sesión cerrada."}catch(e:CancellationException){throw e}catch(_:Exception){message="Sesión local cerrada; no se pudo confirmar el cierre remoto."}finally{store.clear();session=null;profile=null;routines=emptyList();today=null;preview=null;analysis=null;verification=null;initialImage=null;routineError=false;screen="login"}}
 }

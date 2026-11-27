@@ -1,0 +1,8 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {createApp} from '../src/app.js';
+const id='12345678-1234-1234-1234-123456789abc';
+test('rutas fase 03: autenticación, análisis y creación',async()=>{
+ const app=createApp(async path=>{if(path==='/auth/v1/user')return{id:'owner'};return [];},{admin:async(path,o)=>{if(path==='/rest/v1/routine_analyses'){assert.equal(o.body.user_id,'owner');return [{id}];}if(path.endsWith('picrout_create_routine')){assert.equal(o.body.p_user,'owner');return{id};}return [];},storage:{},generate:async()=>({safe:true,category:'Estudio',difficulty:'medium',method:'quiz',criteria:'Comprensión'})});
+ const server=app.listen(0,'127.0.0.1');await new Promise(r=>server.once('listening',r));const base=`http://127.0.0.1:${server.address().port}/api/v1`;
+ const headers={Authorization:'Bearer jwt','Content-Type':'application/json'};
+ try{const draft={name:'Leer',description:'Capítulo',weekdays:[1],start_time:'08:00',duration_minutes:30};assert.equal((await fetch(base+'/ai/analyze',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(draft)})).status,401);const a=await fetch(base+'/ai/analyze',{method:'POST',headers,body:JSON.stringify(draft)});assert.equal(a.status,200);assert.deepEqual(await a.json(),{analysis_id:id,category:'Estudio',points:10,method:'quiz'});assert.equal((await fetch(base+'/routines',{method:'POST',headers,body:JSON.stringify({analysis_id:id,points:20})})).status,400);assert.equal((await fetch(base+'/routines',{method:'POST',headers,body:JSON.stringify({analysis_id:id})})).status,201);assert.equal((await fetch(base+'/verification/'+id)).status,401);}finally{server.close();}
+});

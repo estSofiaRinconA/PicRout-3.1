@@ -12,6 +12,15 @@ data class Message(val message: String)
 data class Registration(val message: String, val session: Session?)
 data class Profile(val id: String, val name: String, val email: String)
 interface Api {
+    @POST("ai/analyze") suspend fun analyze(@Header("Authorization") token:String,@Body draft:RoutineDraft):RoutineAnalysis
+    @POST("routines") suspend fun createRoutine(@Header("Authorization") token:String,@Body body:Map<String,String>):CreatedRoutine
+    @POST("verification/start") suspend fun startVerification(@Header("Authorization") token:String,@Body body:Map<String,String>):Verification
+    @GET("verification/{id}") suspend fun verification(@Header("Authorization") token:String,@Path("id") id:String):Verification
+    @GET("verification/{id}/initial") suspend fun initialPhoto(@Header("Authorization") token:String,@Path("id") id:String):PhotoResponse
+    @POST("verification/{id}/photos") suspend fun sendPhoto(@Header("Authorization") token:String,@Path("id") id:String,@Body body:PhotoPayload):Verification
+    @POST("verification/{id}/quiz") suspend fun quiz(@Header("Authorization") token:String,@Path("id") id:String,@Body body:QuizPayload):Verification
+    @POST("verification/{id}/retry") suspend fun retry(@Header("Authorization") token:String,@Path("id") id:String):Verification
+
     @GET("routines") suspend fun routines(@Header("Authorization") token:String): RoutineList
     @GET("routines/today") suspend fun today(@Header("Authorization") token:String): TodayList
     @POST("routines/preview") suspend fun preview(@Header("Authorization") token:String,@Body draft:RoutineDraft):RoutinePreview
@@ -26,6 +35,6 @@ interface Api {
 }
 object ApiClient {
     val api: Api = Retrofit.Builder().baseUrl(BuildConfig.API_URL)
-        .client(OkHttpClient.Builder().connectTimeout(60,TimeUnit.SECONDS).readTimeout(90,TimeUnit.SECONDS).writeTimeout(30,TimeUnit.SECONDS).build())
+        .client(OkHttpClient.Builder().connectTimeout(60,TimeUnit.SECONDS).readTimeout(150,TimeUnit.SECONDS).writeTimeout(30,TimeUnit.SECONDS).build())
         .addConverterFactory(GsonConverterFactory.create()).build().create(Api::class.java)
 }

@@ -1,0 +1,9 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {creationService} from '../src/services/creation.js';import {provider} from '../src/services/provider.js';
+const id='12345678-1234-1234-1234-123456789abc';
+test('creación rechaza campos controlados por IA',async()=>assert.rejects(creationService(()=>{throw Error('unexpected')}).create({id:'owner'},{analysis_id:id,points:20}),{status:400}));
+test('creación envía solo propietario y análisis a RPC',async()=>{const s=creationService(async(path,o)=>{assert.equal(path,'/rest/v1/rpc/picrout_create_routine');assert.deepEqual(o.body,{p_user:'owner',p_analysis:id});return {id};});assert.deepEqual(await s.create({id:'owner'},{analysis_id:id}),{id});});
+test('análisis ajeno no encontrado',async()=>assert.rejects(creationService(async()=>({error:'not_found'})).create({id:'owner'},{analysis_id:id}),{status:404}));
+test('análisis vencido',async()=>assert.rejects(creationService(async()=>({error:'expired'})).create({id:'owner'},{analysis_id:id}),{status:409}));
+test('generación usa propietario autenticado',async()=>{await creationService(async(path,o)=>{assert.equal(path,'/rest/v1/rpc/picrout_generate_occurrences');assert.deepEqual(o.body,{p_user:'owner'});}).generate({id:'owner'});});
+test('proveedor no aprobado permanece bloqueado',async()=>assert.rejects(provider({})( 'test',{}),{status:503}));
+test('proveedor procesa JSON válido sin imágenes de usuario',async()=>{const generate=provider({AI_PROVIDER_APPROVED:'true',GROQ_API_KEY:'fake',GROQ_MODEL:'qwen/qwen3.8-27b'},async(url,opt)=>{assert.equal(JSON.parse(opt.body).messages[1].content[0].text,'{"sample":true}');return {ok:true,json:async()=>({choices:[{finish_reason:'stop',message:{content:'{"safe":true}'}}]})};});assert.deepEqual(await generate('test',{sample:true}),{safe:true});});

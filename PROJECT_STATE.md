@@ -1,4 +1,4 @@
-﻿# PICROUT 3.1 - ESTADO DEL PROYECTO
+# PICROUT 3.1 - ESTADO DEL PROYECTO
 
 ## Fase 01 - Infraestructura y autenticacion
 
@@ -90,3 +90,12 @@ Fase 02 aprobada y fusionada. Fase 03 autorizada.
 - Merge: 659e5d17f63c70db3429861b67fddc6fd7145737
 - Etiqueta: fase-02-aprobada.
 - Siguiente fase autorizada: 03.
+
+## Fase 03 — candidato para pruebas
+- Base: 5d1bfe09044bfa61273f169d1ed7bd287139281f.
+- Rama: fase/03-inteligencia-artificial.
+- Groq Qwen 3.8; adaptador Gemini descartado.
+- 54 pruebas unitarias/de servicios superadas con dobles; 3 suites HTTP pendientes por dependencias no disponibles.
+- Migraciones 004–006, Android y proveedor real pendientes de validación.
+- Activación externa bloqueada por defecto hasta revisión institucional de condiciones y privacidad.
+- No aprobada ni fusionada.

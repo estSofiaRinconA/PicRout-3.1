@@ -13,6 +13,7 @@ import androidx.compose.ui.text.font.FontWeight
 import com.picrout.app.data.repositories.AuthViewModel
 import com.picrout.app.ui.profile.ProfileScreen
 import com.picrout.app.ui.routines.CreateRoutineScreen
+import com.picrout.app.ui.routines.VerificationScreen
 import com.picrout.app.ui.theme.*
 import java.time.Instant
 import java.time.ZoneId
@@ -23,13 +24,13 @@ import kotlinx.coroutines.delay
 @Composable fun MainShell(vm:AuthViewModel){
  var tab by rememberSaveable { mutableStateOf(0) }
  LaunchedEffect(Unit){ if(!vm.busy)vm.loadRoutines() else { while(vm.busy)delay(100);vm.loadRoutines() } }
- BackHandler(tab!=0&&!vm.busy){tab=0}
+ BackHandler((vm.verification!=null||tab!=0)&&!vm.busy){if(vm.verification!=null){vm.closeVerification();vm.loadRoutines()}else tab=0}
  Scaffold(containerColor=Background,bottomBar={NavigationBar(containerColor=androidx.compose.ui.graphics.Color.White){
   listOf("Inicio","Rutinas","Añadir","Tienda","Perfil").forEachIndexed { i,label ->
-   NavigationBarItem(selected=tab==i,onClick={if(!vm.busy){tab=i;if(i==2)vm.clearPreview();if(i==0||i==1)vm.loadRoutines()}},enabled=!vm.busy,icon={if(i==2)Surface(color=Primary,shape=MaterialTheme.shapes.large){Text("+",Modifier.padding(horizontal=14.dp,vertical=4.dp),style=MaterialTheme.typography.titleLarge,color=androidx.compose.ui.graphics.Color.White)}else Text(listOf("⌂","☷","+","☆","○")[i],style=MaterialTheme.typography.titleLarge)},label={Text(label)})
+   NavigationBarItem(selected=tab==i,onClick={if(!vm.busy){vm.closeVerification();tab=i;if(i==2)vm.clearPreview();if(i==0||i==1)vm.loadRoutines()}},enabled=!vm.busy,icon={if(i==2)Surface(color=Primary,shape=MaterialTheme.shapes.large){Text("+",Modifier.padding(horizontal=14.dp,vertical=4.dp),style=MaterialTheme.typography.titleLarge,color=androidx.compose.ui.graphics.Color.White)}else Text(listOf("⌂","☷","+","☆","○")[i],style=MaterialTheme.typography.titleLarge)},label={Text(label)})
   }
  }}){padding->Box(Modifier.fillMaxSize().padding(padding)){
-  when(tab){4->ProfileScreen(vm);2->CreateRoutineScreen(vm);3->Column(Modifier.padding(20.dp)){Text("Tienda",style=MaterialTheme.typography.headlineMedium);Text("Disponible en la fase 04. No hay canjes habilitados.")};else->RoutineDashboard(vm,tab==0){tab=2;vm.clearPreview()}}
+  if(vm.verification!=null)VerificationScreen(vm){vm.closeVerification();vm.loadRoutines()} else when(tab){4->ProfileScreen(vm);2->CreateRoutineScreen(vm){tab=0};3->Column(Modifier.padding(20.dp)){Text("Tienda",style=MaterialTheme.typography.headlineMedium);Text("Disponible en la fase 04. No hay canjes habilitados.")};else->RoutineDashboard(vm,tab==0){tab=2;vm.clearPreview()}}
  }}
 }
 @Composable private fun RoutineDashboard(vm:AuthViewModel,home:Boolean,create:()->Unit){
@@ -50,14 +51,14 @@ import kotlinx.coroutines.delay
     val state=when {r.status in listOf("completed","verifying","technical_error","missed")->r.status;now>=deadline->"missed";r.status=="rejected"->r.status;now>=end->"awaiting_evidence";now>=start->"in_progress";else->"scheduled"}
     val target=when(state){"scheduled"->start;"in_progress"->end;"awaiting_evidence","rejected"->deadline;else->0L}
     val seconds=((target-now).coerceAtLeast(0)+999)/1000
-    Card(Modifier.fillMaxWidth()){Column(Modifier.padding(16.dp),verticalArrangement=Arrangement.spacedBy(4.dp)){Text(r.name,fontWeight=FontWeight.Bold);Text("${localTime(r.start)} – ${localTime(r.end)}");Text(statusLabel(state),color=Primary);if(target>0)Text("Restante: %02d:%02d:%02d".format(seconds/3600,seconds%3600/60,seconds%60))}}
+    Card(Modifier.fillMaxWidth()){Column(Modifier.padding(16.dp),verticalArrangement=Arrangement.spacedBy(4.dp)){Text(r.name,fontWeight=FontWeight.Bold);Text("${localTime(r.start)} – ${localTime(r.end)}");Text(statusLabel(state),color=Primary);if(target>0)Text("Restante: %02d:%02d:%02d".format(seconds/3600,seconds%3600/60,seconds%60));if(state!="scheduled"&&state!="missed")TextButton(onClick={vm.openVerification(r.id)},enabled=!vm.busy){Text("Ver actividad / evidencia")}}}
    }
   }else{
    if(vm.routines.isEmpty())Text("Aún no tienes rutinas guardadas.",color=Muted)
    vm.routines.forEach{r->Card(Modifier.fillMaxWidth()){Column(Modifier.padding(16.dp),verticalArrangement=Arrangement.spacedBy(5.dp)){Text(r.name,fontWeight=FontWeight.Bold);Text(r.description);Text("Categoría: ${r.category?:"Pendiente de análisis"}");Text("Método: ${r.method?.let{methodLabel(it)}?:"Pendiente de análisis"}");r.points?.let{Text("$it puntos previstos")};r.schedules.forEach{s->Text("${listOf("Lun","Mar","Mié","Jue","Vie","Sáb","Dom")[s.weekday-1]} · ${s.startTime.take(5)} · ${s.duration} min")}}}}
   }
   Button(onClick=create,enabled=!vm.busy,modifier=Modifier.fillMaxWidth()){Text("Añadir rutina")}
-  Text("La creación definitiva estará disponible con la IA en fase 03.",color=Muted,style=MaterialTheme.typography.bodySmall)
+  if(vm.message.isNotBlank()&&!vm.routineError)Text(vm.message,color=Muted)
  }
 }
 private fun localTime(value:String)=Instant.parse(value).atZone(ZoneId.of("America/Bogota")).format(DateTimeFormatter.ofPattern("dd/MM HH:mm"))
