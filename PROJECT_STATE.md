@@ -1,0 +1,12 @@
+# Estado PicRout 3.1
+- Plan: aprobado.
+- Fase actual: 01, paquete inicial preparado, NO aprobada.
+- Última fase aprobada: ninguna.
+- Rama objetivo: fase/01-infraestructura-auth.
+- Commit base: inicial, aún no creado en equipo usuario.
+- ZIP aplicado: pendiente de confirmar.
+- Migraciones ejecutadas: ninguna confirmada; pendiente 001_auth_profiles.sql.
+- Render: no desplegado en este entorno.
+- Gradle wrapper y package-lock: generar en equipo según manual.
+- Android: compilación y pruebas reales pendientes.
+- Próxima acción: aplicar paquete y ejecutar manual. No comenzar fase 02.

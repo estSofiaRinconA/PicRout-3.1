@@ -1,0 +1,43 @@
+package com.picrout.app.data.repositories
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import androidx.compose.runtime.*
+import com.picrout.app.core.network.*
+import com.picrout.app.core.session.SessionStore
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.CancellationException
+import org.json.JSONObject
+import retrofit2.HttpException
+
+class AuthViewModel(application: Application): AndroidViewModel(application) {
+    private val api=ApiClient.api
+    private val store=SessionStore(application)
+    private var session:Session?=store.read()
+    var screen by mutableStateOf(if(session!=null) "loading" else "login");private set
+    var profile by mutableStateOf<Profile?>(null);private set
+    var busy by mutableStateOf(false);private set
+    var message by mutableStateOf("");private set
+    var recoveryEmail by mutableStateOf("");private set
+    var codeSent by mutableStateOf(false);private set
+    init { if(session!=null) restore() }
+    fun navigate(to:String){if(!busy){message="";if(to=="recovery"){codeSent=false;recoveryEmail=""};screen=to}}
+    fun notice(text:String){message=text}
+    private fun launch(block:suspend ()->Unit){if(busy)return;busy=true;message="";viewModelScope.launch{
+        try{block()}catch(e:CancellationException){throw e}catch(e:Exception){message=if(e is HttpException) try{JSONObject(e.response()?.errorBody()?.string() ?: "{}").optString("message","Error de conexión.")}catch(_:Exception){"No fue posible completar la solicitud."} else "No fue posible conectar o guardar la sesión. Intenta nuevamente."}finally{busy=false}
+    }}
+    private fun save(s:Session){store.save(s);session=s}
+    private fun bearer()="Bearer "+requireNotNull(session).access
+    private suspend fun <T> authorized(block:suspend (String)->T):T {
+        try{return block(bearer())}catch(e:HttpException){if(e.code()!=401)throw e}
+        try{save(api.refresh(mapOf("refresh_token" to requireNotNull(session).refresh)))}catch(e:HttpException){if(e.code()==401){store.clear();session=null;profile=null;screen="login"};throw e}
+        return block(bearer())
+    }
+    fun restore()=launch { try{profile=authorized{api.profile(it)};screen="profile"}catch(e:Exception){if(screen!="login")screen="loading";throw e} }
+    fun login(email:String,password:String)=launch{save(api.login(mapOf("email" to email.trim(),"password" to password)));screen="loading";profile=authorized{api.profile(it)};screen="profile"}
+    fun register(name:String,email:String,password:String)=launch{val r=api.register(mapOf("name" to name,"email" to email.trim(),"password" to password));if(r.session!=null){save(r.session);screen="loading";profile=authorized{api.profile(it)};screen="profile"}else{screen="login";message=r.message}}
+    fun forgot(email:String)=launch{val normalized=email.trim();message=api.forgot(mapOf("email" to normalized)).message;recoveryEmail=normalized;codeSent=true}
+    fun reset(code:String,password:String)=launch{message=api.reset(mapOf("email" to recoveryEmail,"code" to code.trim(),"new_password" to password)).message;screen="login";codeSent=false;recoveryEmail=""}
+    fun update(name:String)=launch{profile=authorized{api.update(it,mapOf("name" to name))};message="Perfil actualizado."}
+    fun logout()=launch{try{if(session!=null)authorized{api.logout(it)};message="Sesión cerrada."}catch(e:CancellationException){throw e}catch(_:Exception){message="Sesión local cerrada; no se pudo confirmar el cierre remoto."}finally{store.clear();session=null;profile=null;screen="login"}}
+}

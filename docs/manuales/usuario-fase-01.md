@@ -1,0 +1,2 @@
+# Manual de usuario parcial
+Abre PicRout. Crea una cuenta con nombre, correo y contraseña de al menos ocho caracteres. Si se solicita confirmación, revisa el correo. Inicia sesión. En Mi perfil modifica tu nombre y guarda. Cierra sesión. Para recuperar acceso, elige ¿Olvidaste tu contraseña?, indica tu correo, ingresa el código recibido y confirma la nueva contraseña. No compartas códigos. Si el servidor tarda en despertar, espera la respuesta o reintenta. Funciones de rutinas y recompensas aún no incluidas.

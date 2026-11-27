@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: picrout-31-api
+    runtime: node
+    rootDir: backend
+    branch: main
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: NODE_VERSION
+        value: 22.16.0
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_ANON_KEY
+        sync: false
