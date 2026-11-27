@@ -1,0 +1,2 @@
+# Instalación fase 02
+Seguir _entrega/INSTRUCCIONES.md. Partir de etiqueta fase-01-aprobada, crear rama fase/02-frontend-rutinas, aplicar script incremental. Ejecutar 002 y 003 por separado en Supabase, no repetir 001. npm test sin reinstalar si node_modules existe. Compilar con JDK 21 y Gradle wrapper existente. Subir rama y desplegar en Render, comprobar health phase=2 y health/db. Probar Android real antes de aprobar. No modificar variables ni OTP.
