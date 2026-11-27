@@ -106,3 +106,41 @@ Fase 02 aprobada y fusionada. Fase 03 autorizada.
 - ERR-005: horarios de inicio anteriores al momento de creación; próxima ocurrencia al día siguiente. Se añade aviso y edición.
 - Corrección: 63/63 pruebas Node sin Express y 12/12 comprobaciones JVM de horario en el entorno de entrega. Cuatro pruebas HTTP, compilación Android completa y migración/SQL pendientes de ejecución.
 - No desplegada, no fusionada, no aprobada funcionalmente.
+
+## Estado de avance - 27/11/2026
+
+### Resultados confirmados
+- Pruebas automatizadas: 67/67.
+- Pruebas funcionales Correccion 01: 19/19.
+- Verificaciones funcionales: 3/28.
+- Vulnerabilidades npm: 0.
+- Android: BUILD SUCCESSFUL.
+- Migraciones 001-007 aplicadas.
+- Render y Supabase operativos.
+- Analisis y creacion de rutinas operativos.
+- Edicion, eliminacion y horarios AM/PM operativos.
+
+### Incidencias
+- ERR-004: Cerrada. Integracion IA operativa segun prueba funcional.
+- ERR-005: Cerrada. Generacion y visualizacion de ocurrencias.
+- ERR-006: Mejora visual aplazada. El boton aparece durante el horario.
+- ERR-007: Abierta. No se completa la verificacion fotografica.
+- ERR-008: Abierta. No se generan los cuestionarios.
+
+### Diagnostico pendiente
+- Las solicitudes de verificacion permanecen en estado ready.
+- No existen fotografias, intentos de quiz ni preguntas registradas.
+- Render no muestra errores detallados de las solicitudes.
+- Revisar picrout_claim_verification de la migracion 005.
+- La causa exacta todavia no esta confirmada.
+
+### Proxima sesion
+1. Revisar Postgres Logs en Supabase.
+2. Localizar la causa de ERR-007 y ERR-008.
+3. Preparar Correccion 02 si corresponde.
+4. Completar las 25 comprobaciones funcionales pendientes.
+5. Actualizar documentacion y cerrar fase 03.
+
+Fase 03: EN DESARROLLO.
+Merge y etiqueta de aprobacion pendientes.
+
