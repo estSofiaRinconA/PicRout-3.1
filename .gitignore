@@ -1,0 +1,14 @@
+backend/node_modules/
+.env
+.env.*
+!.env.example
+frontend/local.properties
+.gradle/
+.idea/
+**/build/
+*.iml
+*.jks
+*.keystore
+keystore.properties
+_entrega/
+*.apk

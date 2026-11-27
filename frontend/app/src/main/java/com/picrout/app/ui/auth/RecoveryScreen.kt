@@ -1,0 +1,7 @@
+package com.picrout.app.ui.auth
+import androidx.compose.runtime.*
+import androidx.compose.material3.*
+import androidx.compose.ui.text.input.KeyboardType
+import com.picrout.app.data.repositories.AuthViewModel
+import com.picrout.app.ui.components.*
+@Composable fun RecoveryScreen(vm:AuthViewModel){var email by remember{mutableStateOf(vm.recoveryEmail)};var code by remember{mutableStateOf("")};var password by remember{mutableStateOf("")};var confirm by remember{mutableStateOf("")};AuthLayout("Recuperar contraseña",if(vm.codeSent)"Ingresa el código recibido" else "Recupera el acceso a tu cuenta",vm.busy,vm.message){if(!vm.codeSent){Field(email,{email=it},"Correo electrónico",vm.busy,KeyboardType.Email);Action("Enviar código",vm.busy){vm.forgot(email)}}else{Text(vm.recoveryEmail);Field(code,{code=it.filter(Char::isDigit).take(6)},"Código de seis dígitos",vm.busy,KeyboardType.Number);PasswordField(password,{password=it},"Nueva contraseña",vm.busy);PasswordField(confirm,{confirm=it},"Confirmar contraseña",vm.busy);Action("Restablecer contraseña",vm.busy){when{code.length!=6->vm.notice("Ingresa el código de seis dígitos.");password.length<8->vm.notice("Usa al menos 8 caracteres.");password!=confirm->vm.notice("Las contraseñas no coinciden.");else->vm.reset(code,password)}};TextButton(onClick={vm.forgot(vm.recoveryEmail)},enabled=!vm.busy){Text("Reenviar código")}};TextButton(onClick={vm.navigate("login")},enabled=!vm.busy){Text("Volver a iniciar sesión")}}}
