@@ -19,3 +19,18 @@
 - Navegación principal, inicio, rutinas y formulario con vista previa validada.
 - Consultas protegidas, estados temporales y esquema SQL de lectura exclusiva.
 - Sin cambios en dependencias ni credenciales.
+
+## Fase 02 - Validación funcional
+
+- Superadas 43 de 43 comprobaciones funcionales.
+- Superadas 27 de 27 pruebas automatizadas.
+- Navegación inferior operativa.
+- Pantalla principal y listado de rutinas funcionales.
+- Formulario con validación mediante API.
+- Horarios, duración y temporizador verificados.
+- Migraciones 002 y 003 aplicadas.
+- Aislamiento de datos entre usuarios verificado.
+- Autenticación y perfil sin regresiones.
+- Datos de demostración eliminados.
+- Sin vulnerabilidades npm detectadas.
+- Sin ZIP de corrección.
