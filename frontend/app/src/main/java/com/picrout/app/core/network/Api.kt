@@ -21,6 +21,8 @@ interface Api {
     @POST("verification/{id}/quiz") suspend fun quiz(@Header("Authorization") token:String,@Path("id") id:String,@Body body:QuizPayload):Verification
     @POST("verification/{id}/retry") suspend fun retry(@Header("Authorization") token:String,@Path("id") id:String):Verification
 
+    @PATCH("routines/{id}") suspend fun editRoutine(@Header("Authorization") token:String,@Path("id") id:String,@Body body:ScheduleUpdate):CreatedRoutine
+    @DELETE("routines/{id}") suspend fun deleteRoutine(@Header("Authorization") token:String,@Path("id") id:String):CreatedRoutine
     @GET("routines") suspend fun routines(@Header("Authorization") token:String): RoutineList
     @GET("routines/today") suspend fun today(@Header("Authorization") token:String): TodayList
     @POST("routines/preview") suspend fun preview(@Header("Authorization") token:String,@Body draft:RoutineDraft):RoutinePreview

@@ -12,6 +12,7 @@ import {tokenOf} from './validators/auth.js';
 import {analysisService} from './services/ai.js';
 import {creationService} from './services/creation.js';
 import {verificationService} from './services/verification.js';
+import {routineManagement} from './services/routine-management.js';
 import {provider} from './services/provider.js';
 export function createApp(sb,{trustProxy=false,admin,storage,generate=provider(),aiEnabled=true}={}){
  const app=express();app.disable('x-powered-by');if(trustProxy)app.set('trust proxy',1);app.use(helmet());app.use((req,res,next)=>express.json({limit:/^\/api\/v1\/verification\/[0-9a-f-]+\/photos$/i.test(req.path)?'1500kb':'16kb'})(req,res,next));app.use((req,res,next)=>{res.set('Cache-Control','no-store');if(req.body===undefined||req.body===null)req.body={};next();});
@@ -27,6 +28,9 @@ export function createApp(sb,{trustProxy=false,admin,storage,generate=provider()
  const routines=routineService(sb);
  const limiter=rateLimit({windowMs:60000,limit:12,standardHeaders:'draft-7',legacyHeaders:false,message:{message:'Demasiadas solicitudes. Intenta nuevamente.'}});
  if(admin){
+  const management=routineManagement(admin);
+  app.patch('/api/v1/routines/:id',protect,limiter,wrap(async(req,res)=>res.json(await management.edit(req.user,req.params.id,req.body))));
+  app.delete('/api/v1/routines/:id',protect,limiter,wrap(async(req,res)=>res.json(await management.remove(req.user,req.params.id))));
   const analyze=analysisService(admin,generate);
   app.post('/api/v1/ai/analyze',protect,limiter,requireAI,wrap(async(req,res)=>res.json(await analyze(req.user,req.body))));
   app.post('/api/v1/routines',protect,limiter,wrap(async(req,res)=>res.status(201).json(await creation.create(req.user,req.body))));

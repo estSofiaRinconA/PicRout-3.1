@@ -41,6 +41,16 @@ class AuthViewModel(application: Application): AndroidViewModel(application) {
         try { val list=authorized{api.routines(it)}; val daily=authorized{api.today(it)}; routines=list.routines;today=daily }
         catch(e:Exception){routineError=true;throw e}
     }
+    private suspend fun refreshAfterChange(){
+        try {routines=authorized{api.routines(it)}.routines;today=authorized{api.today(it)};routineError=false}
+        catch(e:Exception){routineError=true;throw e}
+    }
+    fun editRoutine(id:String,schedule:ScheduleUpdate,onSaved:()->Unit)=launch {
+        authorized{api.editRoutine(it,id,schedule)};message="Horario actualizado.";onSaved();refreshAfterChange()
+    }
+    fun deleteRoutine(id:String,onDeleted:()->Unit)=launch {
+        authorized{api.deleteRoutine(it,id)};message="Rutina eliminada.";onDeleted();refreshAfterChange()
+    }
     fun previewRoutine(draft:RoutineDraft)=launch { preview=null;preview=authorized{api.preview(it,draft)} }
     var analysis by mutableStateOf<RoutineAnalysis?>(null);private set
     var verification by mutableStateOf<Verification?>(null);private set

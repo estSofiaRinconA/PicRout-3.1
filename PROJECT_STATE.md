@@ -99,3 +99,10 @@ Fase 02 aprobada y fusionada. Fase 03 autorizada.
 - Migraciones 004–006, Android y proveedor real pendientes de validación.
 - Activación externa bloqueada por defecto hasta revisión institucional de condiciones y privacidad.
 - No aprobada ni fusionada.
+
+## Fase 03 — corrección 01 (pendiente de validar)
+- Base de corrección: 64b8d8d1680325f7a16e77785f6a17b037f0be4e (despliegue informado).
+- En el entorno del usuario se informaron 57/57 pruebas originales y análisis real exitoso; SQL confirmó persistencia de rutinas y horarios.
+- ERR-005: horarios de inicio anteriores al momento de creación; próxima ocurrencia al día siguiente. Se añade aviso y edición.
+- Corrección: 63/63 pruebas Node sin Express y 12/12 comprobaciones JVM de horario en el entorno de entrega. Cuatro pruebas HTTP, compilación Android completa y migración/SQL pendientes de ejecución.
+- No desplegada, no fusionada, no aprobada funcionalmente.

@@ -23,3 +23,5 @@ data class Verification(
 data class PhotoPayload(val stage:String,val image:String,val acknowledged:Boolean)
 data class PhotoResponse(val image:String)
 data class QuizPayload(val action:String,val round:Int?=null,val answers:List<Int>?=null)
+
+data class ScheduleUpdate(val weekdays:List<Int>,@SerializedName("start_time") val startTime:String,@SerializedName("duration_minutes") val duration:Int)

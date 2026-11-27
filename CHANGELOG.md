@@ -40,3 +40,9 @@
 - Ocurrencias, evidencia fotográfica privada, comparación y cuestionarios.
 - Pantallas Android y rutas protegidas; puntos previstos sin abono.
 - 54 pruebas de servicios superadas; HTTP, SQL, Android e IA real pendientes.
+
+## Fase 03 — corrección 01 (candidata)
+- Gestión de horarios limitada a días, inicio y duración; formato AM/PM en Android.
+- Edición transaccional, baja lógica y conservación de actividades iniciadas y evidencias.
+- Aviso de próxima actividad prevista; no se generan actividades retroactivas.
+- Migración 007 y nuevas pruebas de servicio, HTTP y SQL.

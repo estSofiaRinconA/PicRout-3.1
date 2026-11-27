@@ -1,0 +1,14 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {scheduleInput,routineManagement} from '../src/services/routine-management.js';
+const id='12345678-1234-1234-1234-123456789abc',user={id:'owner'};
+const schedule={weekdays:[7,1],start_time:'14:00',duration_minutes:30};
+test('edición ordena días y acepta hora interna',()=>assert.deepEqual(scheduleInput(schedule),{...schedule,weekdays:[1,7]}));
+test('edición rechaza campos inmutables',()=>{for(const key of ['name','description','category','difficulty','points','verification_method','user_id'])assert.throws(()=>scheduleInput({...schedule,[key]:'x'}),{status:400});});
+test('edición rechaza días, hora o duración inválidos',()=>{for(const patch of [{weekdays:[]},{weekdays:[1,1]},{weekdays:[8]},{start_time:'2:00 PM'},{start_time:'24:00'},{duration_minutes:0},{duration_minutes:721},{duration_minutes:2.5}])assert.throws(()=>scheduleInput({...schedule,...patch}),{status:400});});
+test('edición RPC utiliza propietario autenticado',async()=>{const svc=routineManagement(async(path,options)=>{assert.equal(path,'/rest/v1/rpc/picrout_manage_routine');assert.deepEqual(options.body,{p_user:'owner',p_routine:id,p_schedule:{...schedule,weekdays:[1,7]}});return{id};});assert.deepEqual(await svc.edit(user,id,schedule),{id});});
+test('eliminación solicita baja lógica al RPC',async()=>{const svc=routineManagement(async(path,options)=>{assert.deepEqual(options.body,{p_user:'owner',p_routine:id,p_schedule:null});return{id};});assert.deepEqual(await svc.remove(user,id),{id});});
+test('eliminación rechaza actividad en curso',async()=>assert.rejects(routineManagement(async()=>({error:'busy'})).remove(user,id),{status:409}));
+test('rutina ajena o inexistente responde 404',async()=>assert.rejects(routineManagement(async()=>({error:'not_found'})).remove(user,id),{status:404}));
+test('identificador inválido no llega a la base',async()=>assert.rejects(routineManagement(async()=>assert.fail('RPC inesperado')).remove(user,'bad'),{status:400}));
+test('resultado RPC inválido no se presenta como éxito',async()=>assert.rejects(routineManagement(async()=>({})).remove(user,id),{status:503}));
