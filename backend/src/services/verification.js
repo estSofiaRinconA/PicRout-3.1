@@ -44,7 +44,7 @@ export function verificationService(admin,storage,generate,clock=Date.now){
  async function owned(user,id){requireId(id);const rows=await admin(`/rest/v1/verification_requests?id=eq.${id}&user_id=eq.${encodeURIComponent(user.id)}&limit=1`);if(!rows?.[0])throw new ApiError(404,'Verificación no encontrada.');return rows[0];}
  async function get(user,id){
   const v=await owned(user,id);
-  const rows=await admin(`/rest/v1/routine_occurrences?id=eq.${v.occurrence_id}&user_id=eq.${encodeURIComponent(user.id)}&select=id,scheduled_start_at,scheduled_end_at,evidence_deadline_at,routine_id&limit=1`);const o=rows?.[0];if(!o)throw fail();
+  const rows=await admin(`/rest/v1/routine_occurrences?id=eq.${v.occurrence_id}&user_id=eq.${encodeURIComponent(user.id)}&select=id,scheduled_start_at,scheduled_end_at,evidence_deadline_at,routine_id,points_awarded&limit=1`);const o=rows?.[0];if(!o)throw fail();
   const rs=await admin(`/rest/v1/routines?id=eq.${o.routine_id}&user_id=eq.${encodeURIComponent(user.id)}&select=name,points&limit=1`);const r=rs?.[0];if(!r)throw fail();
   const now=clock(),expiredLease=v.status==='processing'&&Date.parse(v.lease_until)<=now,status=expiredLease?'technical_error':v.status;
   const initial=Boolean(v.initial_path),open=now>=Date.parse(o.scheduled_start_at)&&now<Date.parse(o.evidence_deadline_at),ended=now>=Date.parse(o.scheduled_end_at),available=status!=='processing'&&status!=='completed';
@@ -54,7 +54,7 @@ export function verificationService(admin,storage,generate,clock=Date.now){
    if(v.action==='quiz_generate')can_retry=open&&ended;
    else if(v.candidate_path){const p=await admin(`/rest/v1/verification_photos?request_id=eq.${v.id}&user_id=eq.${encodeURIComponent(user.id)}&object_path=eq.${encodeURIComponent(v.candidate_path)}&select=uploaded&limit=1`);can_retry=p?.[0]?.uploaded===true;}
   }
-  return {id:v.id,occurrence_id:v.occurrence_id,name:r.name,method:v.method,status,initial_received:initial,round:v.round,questions:questions.map(q=>({position:q.position,question:q.question,options:q.options})),reason:expiredLease?'La evaluación se interrumpió.':v.reason,correction:v.correction,points:status==='completed'?r.points:null,can_initial:available&&open&&!ended&&v.method==='before_after'&&!initial,can_final:available&&open&&ended&&v.method!=='quiz'&&(v.method==='single_photo'||initial),can_quiz:available&&open&&ended&&v.method==='quiz',can_retry,scheduled_end_at:o.scheduled_end_at,evidence_deadline_at:o.evidence_deadline_at,server_now:new Date(now).toISOString()};
+  return {id:v.id,occurrence_id:v.occurrence_id,name:r.name,method:v.method,status,initial_received:initial,round:v.round,questions:questions.map(q=>({position:q.position,question:q.question,options:q.options})),reason:expiredLease?'La evaluación se interrumpió.':v.reason,correction:v.correction,points:status==='completed'?(o.points_awarded??r.points):null,can_initial:available&&open&&!ended&&v.method==='before_after'&&!initial,can_final:available&&open&&ended&&v.method!=='quiz'&&(v.method==='single_photo'||initial),can_quiz:available&&open&&ended&&v.method==='quiz',can_retry,scheduled_end_at:o.scheduled_end_at,evidence_deadline_at:o.evidence_deadline_at,server_now:new Date(now).toISOString()};
  }
  async function finish(user,id,operation,result,reason,correction){const ok=await rpc('picrout_finish_verification',{p_user:user.id,p_id:id,p_operation:operation,p_result:result,p_reason:reason,p_correction:correction});if(ok!==true)throw fail();}
  async function process(user,id,action,bytes){

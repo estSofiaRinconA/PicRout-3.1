@@ -60,7 +60,7 @@ private fun jpeg(bitmap:Bitmap):String? {
   if(v.status!="completed")Text(if(!within)"Plazo de evidencia finalizado." else (if(now<end)"Tiempo de actividad: " else "Plazo de evidencia: ")+"%02d:%02d:%02d".format(seconds/3600,seconds%3600/60,seconds%60))
   if(now<end&&v.method!="before_after")Text("La verificación estará disponible al finalizar la duración programada.")
   v.reason?.let{Text(it)};v.correction?.let{Text(it)}
-  if(v.status=="completed"){Text("Puntos correspondientes: ${v.points ?: 0}");Text("El abono al saldo estará disponible en fase 04.")}
+  if(v.status=="completed"){Text("Puntos correspondientes: ${v.points ?: 0}");Text(if((v.points?:0)>0)"Puntos abonados a tu saldo." else "Actividad completada sin puntos canjeables.")}
   else if(v.method=="quiz"){
    if(v.questions.size==5&&v.status=="ready"){
     val q=v.questions[question]

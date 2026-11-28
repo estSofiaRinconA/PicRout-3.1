@@ -35,7 +35,7 @@ import com.picrout.app.ui.theme.*
   if(vm.busy)LinearProgressIndicator(Modifier.fillMaxWidth())
   if(vm.message.isNotBlank())Text(vm.message,color=Deep)
   vm.analysis?.let{r->Card(Modifier.fillMaxWidth()){Column(Modifier.padding(16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
-   Text("Resultado del análisis",color=Primary);Text("Categoría: ${r.category}");Text("Puntos: ${r.points}");Text("Método: ${when(r.method){"single_photo"->"Foto única";"before_after"->"Antes y después";"quiz"->"Cuestionario";else->"No disponible"}}")
+   Text("Resultado del análisis",color=Primary);Text("Categoría: ${r.category}");Text(if(r.category in listOf("Estudio","Organización","Creatividad","Hogar"))"Puntos: ${r.points}" else "Puntos: 0 (actividad sin recompensa canjeable)");Text("Método: ${when(r.method){"single_photo"->"Foto única";"before_after"->"Antes y después";"quiz"->"Cuestionario";else->"No disponible"}}")
    Button(onClick={vm.createAnalyzedRoutine(onCreated)},enabled=!vm.busy,modifier=Modifier.fillMaxWidth()){Text("Confirmar creación")}
   }}}
  }

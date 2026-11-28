@@ -177,3 +177,21 @@ Fase 03: APROBADA DEFINITIVAMENTE.
 - Merge a main autorizado.
 
 Siguiente fase: 04 - Gamificacion y sistema de puntos.
+
+## Fase 04 — Candidata para pruebas
+Gamificación, migración 009, puntos, XP, rachas, estadísticas y canjes virtuales. 79 pruebas Node sin HTTP superadas en entorno de preparación; 4 HTTP, SQL y Android pendientes. No aprobada ni fusionada. Véase docs/desarrollo/fase-04.md.
+
+## ERR-009 - Migracion de gamificacion
+
+- Estado: Resuelta en pruebas.
+- Causa: Error de sintaxis SQL en el alias day.
+- Solucion: Alias calendar_date y serie de fechas corregida.
+- Archivo: backend/supabase/migrations/009_gamification.sql.
+- Validacion tecnica: 9/9.
+- Pruebas automatizadas: 83/83.
+- Validacion de correccion: 5/5.
+- Pruebas SQL: Superadas.
+- Android: BUILD SUCCESSFUL.
+- Vulnerabilidades npm: 0.
+
+Fase 04 pendiente de validacion funcional.

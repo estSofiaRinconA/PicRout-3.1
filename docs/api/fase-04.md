@@ -1,0 +1,2 @@
+# API fase 04
+Bearer obligatorio. GET /api/v1/progress: saldo, obtenidos, gastados, XP, nivel, rachas, estadísticas, últimos 50 movimientos y catálogo/inventario del propietario. POST /api/v1/rewards/redeem: {"reward_id":"leaf"}; POST /api/v1/rewards/equip: {"reward_id":"leaf"} o "none" para desequipar. Ambas devuelven el progreso actualizado. 400 campos inválidos, 401 sesión inválida, 404 artículo inexistente/no adquirido, 409 saldo insuficiente, 503 fallo técnico. No aceptar precio, saldo ni propietario del cliente.

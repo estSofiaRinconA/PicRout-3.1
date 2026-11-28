@@ -1,0 +1,12 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {gamificationService} from '../src/services/gamification.js';
+const user={id:'owner'}, state={balance:25,rewards:[],movements:[]};
+test('progreso usa exclusivamente el propietario autenticado',async()=>{const g=gamificationService(async(p,o)=>{assert.equal(p,'/rest/v1/rpc/picrout_progress');assert.deepEqual(o.body,{p_user:'owner'});return state;});assert.deepEqual(await g.progress(user),state);});
+test('canje ignora precios de cliente rechazando campos extra',async()=>{const g=gamificationService(()=>assert.fail());await assert.rejects(g.redeem(user,{reward_id:'leaf',price:0}),{status:400});});
+test('canje no admite propietario enviado por cliente',async()=>{const g=gamificationService(()=>assert.fail());await assert.rejects(g.redeem(user,{reward_id:'leaf',user_id:'other'}),{status:400});});
+test('saldo insuficiente no se presenta como compra',async()=>{const g=gamificationService(async()=>({error:'insufficient'}));await assert.rejects(g.redeem(user,{reward_id:'leaf'}),{status:409});});
+test('canje consulta saldo confirmado por servidor',async()=>{const g=gamificationService(async(p,o)=>{assert.equal(o.body.p_user,user.id);return p.endsWith('picrout_redeem')?{ok:true}:{...state,balance:0};});assert.equal((await g.redeem(user,{reward_id:'leaf'})).balance,0);});
+test('equipamiento no adquirido rechazado',async()=>{const g=gamificationService(async()=>({error:'not_found'}));await assert.rejects(g.equip(user,{reward_id:'leaf'}),{status:404});});
+test('desequipar usa null en RPC y conserva saldo',async()=>{const g=gamificationService(async(p,o)=>{if(p.endsWith('picrout_equip_reward')){assert.equal(o.body.p_reward,null);return {ok:true};}return state;});assert.equal((await g.equip(user,{reward_id:'none'})).balance,25);});
+test('respuesta de saldo inválido no se muestra como válida',async()=>{const g=gamificationService(async()=>({...state,balance:-1}));await assert.rejects(g.progress(user),{status:503});});

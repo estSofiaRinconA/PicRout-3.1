@@ -64,3 +64,6 @@ Fase 03: VALIDADA TECNICA Y FUNCIONALMENTE.
 Pendiente de aprobacion definitiva, merge y etiqueta.
 
 Proxima fase: 04 - Gamificacion y sistema de puntos.
+
+## Fase 04 — Candidata para pruebas
+Gamificación, migración 009, puntos, XP, rachas, estadísticas y canjes virtuales. 79 pruebas Node sin HTTP superadas en entorno de preparación; 4 HTTP, SQL y Android pendientes. No aprobada ni fusionada. Véase docs/desarrollo/fase-04.md.
