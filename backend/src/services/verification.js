@@ -59,18 +59,21 @@ export function verificationService(admin,storage,generate,clock=Date.now){
  async function finish(user,id,operation,result,reason,correction){const ok=await rpc('picrout_finish_verification',{p_user:user.id,p_id:id,p_operation:operation,p_result:result,p_reason:reason,p_correction:correction});if(ok!==true)throw fail();}
  async function process(user,id,action,bytes){
   requireId(id);const operation=randomUUID(),hash=bytes?createHash('sha256').update(bytes).digest('hex'):null;
-  const claim=checkRpc(await rpc('picrout_claim_verification',{p_user:user.id,p_id:id,p_action:action,p_hash:hash,p_operation:operation}));if(!claim?.action)throw fail();
+  let claim;
+  try { claim=checkRpc(await rpc('picrout_claim_verification',{p_user:user.id,p_id:id,p_action:action,p_hash:hash,p_operation:operation}));if(!claim?.action)throw fail(); }
+  catch(e){console.error('[VERIFICATION_STAGE]',JSON.stringify({stage:'claim',status:e instanceof ApiError?e.status:503}));throw e instanceof ApiError?e:fail();}
+  let stage='prepare';
   try{
    const data={name:claim.name,description:claim.description,criteria:claim.criteria,method:claim.method,stage:claim.action};
    if(claim.action==='quiz_generate'){
-    const questions=validateQuiz(await generate(quizPrompt,data));const ok=await rpc('picrout_store_quiz',{p_user:user.id,p_id:id,p_operation:operation,p_questions:questions});if(ok!==true)throw fail();
+    stage='quiz_validate';const questions=validateQuiz(await generate(quizPrompt,data));stage='quiz_store';const ok=await rpc('picrout_store_quiz',{p_user:user.id,p_id:id,p_operation:operation,p_questions:questions});if(ok!==true)throw fail();
    }else{
     let final=bytes;
-    if(bytes){await storage.put(claim.path,bytes);if(await rpc('picrout_mark_uploaded',{p_user:user.id,p_id:id,p_operation:operation})!==true)throw fail();}else final=await storage.get(claim.path);
+    stage='photo_storage';if(bytes){await storage.put(claim.path,bytes);if(await rpc('picrout_mark_uploaded',{p_user:user.id,p_id:id,p_operation:operation})!==true)throw fail();}else final=await storage.get(claim.path);
     const images=[];if(claim.action==='final'&&claim.method==='before_after')images.push((await storage.get(claim.initial_path)).toString('base64'));images.push(final.toString('base64'));
-    const verdict=validateVerdict(await generate(photoPrompt,data,images));await finish(user,id,operation,verdict.result,verdict.reason,verdict.correction);
+    stage='photo_validate';const verdict=validateVerdict(await generate(photoPrompt,data,images));stage='photo_finish';await finish(user,id,operation,verdict.result,verdict.reason,verdict.correction);
    }
-  }catch(e){try{await finish(user,id,operation,'technical_error','No fue posible completar la evaluación.','Reintenta cuando el servicio esté disponible.');}catch{}throw fail();}
+  }catch(e){console.error('[VERIFICATION_STAGE]',JSON.stringify({stage,status:e instanceof ApiError?e.status:503}));try{await finish(user,id,operation,'technical_error','No fue posible completar la evaluación.','Reintenta cuando el servicio esté disponible.');}catch{console.error('[VERIFICATION_STAGE]',JSON.stringify({stage:'recover',status:503}));}throw fail();}
   return get(user,id);
  }
  return {get,

@@ -18,7 +18,9 @@ data class Verification(
  val round:Int,val questions:List<QuizQuestion>,val reason:String?,val correction:String?,val points:Int?,
  @SerializedName("can_initial") val canInitial:Boolean,@SerializedName("can_final") val canFinal:Boolean,
  @SerializedName("can_quiz") val canQuiz:Boolean,@SerializedName("can_retry") val canRetry:Boolean,
- @SerializedName("evidence_deadline_at") val deadline:String
+ @SerializedName("evidence_deadline_at") val deadline:String,
+ @SerializedName("scheduled_end_at") val scheduledEnd:String,
+ @SerializedName("server_now") val serverNow:String
 )
 data class PhotoPayload(val stage:String,val image:String,val acknowledged:Boolean)
 data class PhotoResponse(val image:String)

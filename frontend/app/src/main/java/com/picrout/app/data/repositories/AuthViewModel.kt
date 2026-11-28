@@ -66,10 +66,16 @@ class AuthViewModel(application: Application): AndroidViewModel(application) {
     fun openVerification(occurrenceId:String)=launch {verification=null;initialImage=null;verification=authorized{api.startVerification(it,mapOf("occurrence_id" to occurrenceId))}}
     fun closeVerification(){if(!busy){verification=null;initialImage=null;message=""}}
     fun refreshVerification()=launch {val id=verification?.id ?: return@launch;verification=authorized{api.verification(it,id)}}
+    fun pollVerification(){if(busy)return;val id=verification?.id ?: return;viewModelScope.launch {
+        if(busy)return@launch;busy=true
+        try{val updated=authorized{api.verification(it,id)};if(verification?.id==id)verification=updated}
+        catch(e:CancellationException){throw e}catch(_:Exception){}finally{busy=false}
+    }}
+    private suspend fun recoverVerification(id:String){try{val updated=authorized{api.verification(it,id)};if(verification?.id==id)verification=updated}catch(e:CancellationException){throw e}catch(_:Exception){}}
     fun loadInitialPhoto()=launch {val id=verification?.id ?: return@launch;initialImage=authorized{api.initialPhoto(it,id)}.image}
-    fun sendEvidence(stage:String,image:String)=launch {val id=verification?.id ?: return@launch;verification=authorized{api.sendPhoto(it,id,PhotoPayload(stage,image,true))}}
+    fun sendEvidence(stage:String,image:String,onSuccess:()->Unit)=launch {val id=verification?.id ?: return@launch;try{verification=authorized{api.sendPhoto(it,id,PhotoPayload(stage,image,true))};onSuccess()}catch(e:CancellationException){throw e}catch(e:Exception){recoverVerification(id);throw e}}
     fun retryEvidence()=launch {val id=verification?.id ?: return@launch;verification=authorized{api.retry(it,id)}}
-    fun generateQuiz()=launch {val id=verification?.id ?: return@launch;verification=authorized{api.quiz(it,id,QuizPayload("generate"))}}
+    fun generateQuiz()=launch {val id=verification?.id ?: return@launch;try{verification=authorized{api.quiz(it,id,QuizPayload("generate"))}}catch(e:CancellationException){throw e}catch(e:Exception){recoverVerification(id);throw e}}
     fun submitQuiz(round:Int,answers:List<Int>)=launch {val id=verification?.id ?: return@launch;verification=authorized{api.quiz(it,id,QuizPayload("submit",round,answers))}}
     fun clearPreview(){preview=null;analysis=null}
 
