@@ -1,0 +1,2 @@
+# Instalación de candidato — no aprobado
+Ver instrucciones de _entrega. Usar rama fase/03-inteligencia-artificial y etiqueta fase-02-aprobada. Ejecutar npm test y compilar APK antes de migrar. Migraciones 004–006 en orden, sin repetir 001–003. Usar entorno de pruebas o copia de seguridad. Administrador autorizado configura claves únicamente en Render, mantiene IA deshabilitada hasta revisión de condiciones y privacidad. Probar RLS y Storage privado antes de usar evidencias. Nunca compartir credenciales ni utilizar cuentas ajenas. No fusionar hasta aprobación. 

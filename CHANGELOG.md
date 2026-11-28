@@ -34,3 +34,33 @@
 - Datos de demostración eliminados.
 - Sin vulnerabilidades npm detectadas.
 - Sin ZIP de corrección.
+
+## Fase 03 — candidato para pruebas
+- Groq Qwen 3.8, análisis seguro y creación transaccional.
+- Ocurrencias, evidencia fotográfica privada, comparación y cuestionarios.
+- Pantallas Android y rutas protegidas; puntos previstos sin abono.
+- 54 pruebas de servicios superadas; HTTP, SQL, Android e IA real pendientes.
+
+## Fase 03 — corrección 01 (candidata)
+- Gestión de horarios limitada a días, inicio y duración; formato AM/PM en Android.
+- Edición transaccional, baja lógica y conservación de actividades iniciadas y evidencias.
+- Aviso de próxima actividad prevista; no se generan actividades retroactivas.
+- Migración 007 y nuevas pruebas de servicio, HTTP y SQL.
+
+## Cierre tecnico y funcional de fase 03 - 28/11/2026
+
+- Pruebas automatizadas: 75/75.
+- Pruebas funcionales Correccion 01: 19/19.
+- Pruebas funcionales Correccion 02: 10/10.
+- Validacion tecnica Correccion 03: 8/8.
+- Verificaciones funcionales definitivas: 32/32.
+- Vulnerabilidades npm: 0.
+- Android: BUILD SUCCESSFUL.
+- Migraciones 001-008 aplicadas.
+- Incidencias ERR-004 a ERR-008 cerradas.
+- Sin observaciones funcionales reportadas.
+
+Fase 03: VALIDADA TECNICA Y FUNCIONALMENTE.
+Pendiente de aprobacion definitiva, merge y etiqueta.
+
+Proxima fase: 04 - Gamificacion y sistema de puntos.

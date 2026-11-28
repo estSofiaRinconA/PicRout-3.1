@@ -1,4 +1,4 @@
-﻿# PICROUT 3.1 - ESTADO DEL PROYECTO
+# PICROUT 3.1 - ESTADO DEL PROYECTO
 
 ## Fase 01 - Infraestructura y autenticacion
 
@@ -90,3 +90,74 @@ Fase 02 aprobada y fusionada. Fase 03 autorizada.
 - Merge: 659e5d17f63c70db3429861b67fddc6fd7145737
 - Etiqueta: fase-02-aprobada.
 - Siguiente fase autorizada: 03.
+
+## Fase 03 — candidato para pruebas
+- Base: 5d1bfe09044bfa61273f169d1ed7bd287139281f.
+- Rama: fase/03-inteligencia-artificial.
+- Groq Qwen 3.8; adaptador Gemini descartado.
+- 54 pruebas unitarias/de servicios superadas con dobles; 3 suites HTTP pendientes por dependencias no disponibles.
+- Migraciones 004–006, Android y proveedor real pendientes de validación.
+- Activación externa bloqueada por defecto hasta revisión institucional de condiciones y privacidad.
+- No aprobada ni fusionada.
+
+## Fase 03 — corrección 01 (pendiente de validar)
+- Base de corrección: 64b8d8d1680325f7a16e77785f6a17b037f0be4e (despliegue informado).
+- En el entorno del usuario se informaron 57/57 pruebas originales y análisis real exitoso; SQL confirmó persistencia de rutinas y horarios.
+- ERR-005: horarios de inicio anteriores al momento de creación; próxima ocurrencia al día siguiente. Se añade aviso y edición.
+- Corrección: 63/63 pruebas Node sin Express y 12/12 comprobaciones JVM de horario en el entorno de entrega. Cuatro pruebas HTTP, compilación Android completa y migración/SQL pendientes de ejecución.
+- No desplegada, no fusionada, no aprobada funcionalmente.
+
+## Estado de avance - 27/11/2026
+
+### Resultados confirmados
+- Pruebas automatizadas: 67/67.
+- Pruebas funcionales Correccion 01: 19/19.
+- Verificaciones funcionales: 3/28.
+- Vulnerabilidades npm: 0.
+- Android: BUILD SUCCESSFUL.
+- Migraciones 001-007 aplicadas.
+- Render y Supabase operativos.
+- Analisis y creacion de rutinas operativos.
+- Edicion, eliminacion y horarios AM/PM operativos.
+
+### Incidencias
+- ERR-004: Cerrada. Integracion IA operativa segun prueba funcional.
+- ERR-005: Cerrada. Generacion y visualizacion de ocurrencias.
+- ERR-006: Mejora visual aplazada. El boton aparece durante el horario.
+- ERR-007: Abierta. No se completa la verificacion fotografica.
+- ERR-008: Abierta. No se generan los cuestionarios.
+
+### Diagnostico pendiente
+- Las solicitudes de verificacion permanecen en estado ready.
+- No existen fotografias, intentos de quiz ni preguntas registradas.
+- Render no muestra errores detallados de las solicitudes.
+- Revisar picrout_claim_verification de la migracion 005.
+- La causa exacta todavia no esta confirmada.
+
+### Proxima sesion
+1. Revisar Postgres Logs en Supabase.
+2. Localizar la causa de ERR-007 y ERR-008.
+3. Preparar Correccion 02 si corresponde.
+4. Completar las 25 comprobaciones funcionales pendientes.
+5. Actualizar documentacion y cerrar fase 03.
+
+Fase 03: EN DESARROLLO.
+Merge y etiqueta de aprobacion pendientes.
+
+## Cierre tecnico y funcional de fase 03 - 28/11/2026
+
+- Pruebas automatizadas: 75/75.
+- Pruebas funcionales Correccion 01: 19/19.
+- Pruebas funcionales Correccion 02: 10/10.
+- Validacion tecnica Correccion 03: 8/8.
+- Verificaciones funcionales definitivas: 32/32.
+- Vulnerabilidades npm: 0.
+- Android: BUILD SUCCESSFUL.
+- Migraciones 001-008 aplicadas.
+- Incidencias ERR-004 a ERR-008 cerradas.
+- Sin observaciones funcionales reportadas.
+
+Fase 03: VALIDADA TECNICA Y FUNCIONALMENTE.
+Pendiente de aprobacion definitiva, merge y etiqueta.
+
+Proxima fase: 04 - Gamificacion y sistema de puntos.
