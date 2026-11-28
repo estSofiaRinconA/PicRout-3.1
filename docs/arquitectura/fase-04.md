@@ -1,0 +1,2 @@
+# Arquitectura
+Android -> Express autenticado -> RPC service_role -> PostgreSQL. El trigger BEFORE UPDATE de ocurrencias registra un movimiento único dentro de la misma transacción de aceptación. La compra utiliza el mismo bloqueo transaccional por usuario que el abono; no hay saldo mutable independiente: suma de movimientos. La adquisición y el débito se confirman juntos. RLS y revocación de acceso cliente para las tablas nuevas. No se guardan fotos nuevas en este módulo.

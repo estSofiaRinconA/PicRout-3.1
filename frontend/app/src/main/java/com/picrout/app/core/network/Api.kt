@@ -12,6 +12,9 @@ data class Message(val message: String)
 data class Registration(val message: String, val session: Session?)
 data class Profile(val id: String, val name: String, val email: String)
 interface Api {
+    @GET("progress") suspend fun progress(@Header("Authorization") token:String):Progress
+    @POST("rewards/redeem") suspend fun redeem(@Header("Authorization") token:String,@Body body:Map<String,String>):Progress
+    @POST("rewards/equip") suspend fun equip(@Header("Authorization") token:String,@Body body:Map<String,String>):Progress
     @POST("ai/analyze") suspend fun analyze(@Header("Authorization") token:String,@Body draft:RoutineDraft):RoutineAnalysis
     @POST("routines") suspend fun createRoutine(@Header("Authorization") token:String,@Body body:Map<String,String>):CreatedRoutine
     @POST("verification/start") suspend fun startVerification(@Header("Authorization") token:String,@Body body:Map<String,String>):Verification
