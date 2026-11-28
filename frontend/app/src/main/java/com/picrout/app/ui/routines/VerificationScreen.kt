@@ -45,6 +45,11 @@ private fun jpeg(bitmap:Bitmap):String? {
  LaunchedEffect(v.id){while(true){delay(15000);if(vm.verification?.status!="completed")vm.pollVerification()}}
  val seconds=(((if(now<end)end else deadline)-now).coerceAtLeast(0)+999)/1000
  val within=now<deadline
+ var autoRequested by remember(v.id){mutableStateOf(false)}
+ val firstQuiz=v.method=="quiz"&&v.status=="ready"&&v.round==0&&v.questions.isEmpty()&&v.canQuiz&&within
+ LaunchedEffect(v.id,firstQuiz,vm.busy){
+  if(firstQuiz&&!autoRequested&&!vm.busy){autoRequested=true;vm.generateQuiz()}
+ }
  val camera=rememberLauncherForActivityResult(ActivityResultContracts.TakePicturePreview()){bitmap->captured=bitmap;acknowledged=false;if(bitmap==null)vm.notice("Captura cancelada.")}
  fun capture(which:String){stage=which;captured=null;acknowledged=false;try{camera.launch(null)}catch(_:Exception){vm.notice("No fue posible abrir la cámara del dispositivo.")}}
  Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),verticalArrangement=Arrangement.spacedBy(12.dp)){
@@ -65,7 +70,12 @@ private fun jpeg(bitmap:Bitmap):String? {
     q.options.forEachIndexed{i,option->Row{RadioButton(selected=answers[question]==i,onClick={answers=answers.toMutableList().also{it[question]=i}},enabled=!vm.busy);Text(option,Modifier.padding(top=12.dp))}}
     Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){OutlinedButton(onClick={question--},enabled=question>0&&!vm.busy){Text("Anterior")};Button(onClick={question++},enabled=question<4&&!vm.busy){Text("Siguiente")}}
     Button(onClick={vm.submitQuiz(v.round,answers)},enabled=within&&v.canQuiz&&answers.all{it>=0}&&!vm.busy){Text("Enviar respuestas")}
-   }else if(v.canQuiz&&within)Button(onClick={vm.generateQuiz()},enabled=!vm.busy){Text("Generar cuestionario")}
+   }else if(v.canRetry&&within){
+    Button(onClick={vm.retryEvidence()},enabled=!vm.busy){Text("Reintentar")}
+   }else if(v.canQuiz&&within&&(v.status=="rejected"&&v.round<5||firstQuiz&&autoRequested)){
+    Button(onClick={vm.generateQuiz()},enabled=!vm.busy){Text("Reintentar")}
+   }else if(v.status=="rejected"&&v.round>=5){Text("Se alcanzó el límite de cinco rondas.")}
+   else if(v.status=="ready"&&v.round>0&&v.questions.size!=5){Text("No se encontraron las cinco preguntas. Actualiza el estado.")}
   }else{
    Text("Usa únicamente objetos sin personas ni información personal. Las fotos se envían al servidor y al proveedor de IA para su evaluación.")
    if(v.method=="before_after"){
@@ -87,7 +97,7 @@ private fun jpeg(bitmap:Bitmap):String? {
    }
    if(!v.canInitial&&!v.canFinal&&v.status!="processing"&&v.status!="technical_error")Text("La captura no está disponible en este momento. Actualiza para consultar el horario del servidor.")
   }
-  if(v.canRetry)Button(onClick={vm.retryEvidence()},enabled=!vm.busy){Text("Reintentar evaluación")}
+  if(v.method!="quiz"&&v.canRetry)Button(onClick={vm.retryEvidence()},enabled=!vm.busy){Text("Reintentar evaluación")}
   OutlinedButton(onClick={vm.refreshVerification()},enabled=!vm.busy){Text("Actualizar estado")}
   if(vm.busy)LinearProgressIndicator(Modifier.fillMaxWidth())
   if(vm.message.isNotBlank())Text(vm.message)
