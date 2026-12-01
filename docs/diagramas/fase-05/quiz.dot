@@ -1,0 +1,11 @@
+digraph G {
+graph [rankdir=TB,bgcolor="white",pad=.25,nodesep=.3,ranksep=.4,fontname="DejaVu Sans"];
+node [shape=box,style="rounded,filled",fillcolor="#EAF5F2",color="#277B70",fontname="DejaVu Sans",fontsize=11];
+edge [color="#435B59",fontname="DejaVu Sans",fontsize=9];
+"Fin de actividad" -> "Generar 5 preguntas" [label=""];
+"Generar 5 preguntas" -> "Responder 5" [label=""];
+"Responder 5" -> "Evaluar en SQL" [label=""];
+"Evaluar en SQL" -> "Completar" [label="4–5"];
+"Evaluar en SQL" -> "Reintentar" [label="0–3"];
+"Reintentar" -> "Generar 5 preguntas" [label="hasta 5 rondas"];
+}

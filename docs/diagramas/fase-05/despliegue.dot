@@ -1,0 +1,9 @@
+digraph G {
+graph [rankdir=TB,bgcolor="white",pad=.25,nodesep=.3,ranksep=.4,fontname="DejaVu Sans"];
+node [shape=box,style="rounded,filled",fillcolor="#EAF5F2",color="#277B70",fontname="DejaVu Sans",fontsize=11];
+edge [color="#435B59",fontname="DejaVu Sans",fontsize=9];
+"Dispositivo Android" -> "Render Web Service" [label="HTTPS"];
+"Render Web Service" -> "Supabase" [label="HTTPS"];
+"Render Web Service" -> "Groq" [label="HTTPS"];
+"GitHub main" -> "Render Web Service" [label="fuente de build"];
+}

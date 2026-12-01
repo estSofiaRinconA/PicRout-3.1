@@ -1,0 +1,21 @@
+digraph G {
+graph [rankdir=TB,bgcolor="white",pad=.25,nodesep=.3,ranksep=.4,fontname="DejaVu Sans"];
+node [shape=box,style="rounded,filled",fillcolor="#EAF5F2",color="#277B70",fontname="DejaVu Sans",fontsize=11];
+edge [color="#435B59",fontname="DejaVu Sans",fontsize=9];
+"auth.users" -> "profiles" [label="1 : 0..1"];
+"auth.users" -> "routine_analyses" [label="1 : N"];
+"auth.users" -> "routines" [label="1 : N"];
+"routine_analyses" -> "routines" [label="1 : 0..1"];
+"routines" -> "routine_schedules" [label="1 : N"];
+"routines" -> "routine_occurrences" [label="1 : N"];
+"routine_occurrences" -> "verification_requests" [label="1 : 0..1"];
+"auth.users" -> "verification_requests" [label="1 : N"];
+"verification_requests" -> "verification_photos" [label="1 : N"];
+"auth.users" -> "verification_photos" [label="1 : N"];
+"verification_requests" -> "quiz_questions" [label="1 : N"];
+"verification_requests" -> "quiz_attempts" [label="1 : N"];
+"auth.users" -> "point_movements" [label="1 : N"];
+"auth.users" -> "reward_inventory" [label="1 : N"];
+"reward_catalog" -> "reward_inventory" [label="1 : N"];
+"reward_catalog" -> "point_movements" [label="1 : N"];
+}

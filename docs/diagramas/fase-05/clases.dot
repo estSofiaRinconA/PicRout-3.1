@@ -1,0 +1,13 @@
+digraph G {
+graph [rankdir=TB,bgcolor="white",pad=.25,nodesep=.3,ranksep=.4,fontname="DejaVu Sans"];
+node [shape=box,style="rounded,filled",fillcolor="#EAF5F2",color="#277B70",fontname="DejaVu Sans",fontsize=11];
+edge [color="#435B59",fontname="DejaVu Sans",fontsize=9];
+"AuthViewModel" -> "Api" [label="usa"];
+"AuthViewModel" -> "SessionStore" [label="usa"];
+"AuthViewModel" -> "Routine" [label="lista"];
+"AuthViewModel" -> "Verification" [label="estado"];
+"AuthViewModel" -> "Progress" [label="estado"];
+"Progress" -> "Reward" [label="lista"];
+"Progress" -> "PointMovement" [label="lista"];
+"Verification" -> "QuizQuestion" [label="lista"];
+}
