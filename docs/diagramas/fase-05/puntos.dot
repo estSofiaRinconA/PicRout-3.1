@@ -1,0 +1,12 @@
+digraph G {
+graph [rankdir=TB,bgcolor="white",pad=.25,nodesep=.3,ranksep=.4,fontname="DejaVu Sans"];
+node [shape=box,style="rounded,filled",fillcolor="#EAF5F2",color="#277B70",fontname="DejaVu Sans",fontsize=11];
+edge [color="#435B59",fontname="DejaVu Sans",fontsize=9];
+"Aceptación final" -> "Elegibilidad" [label=""];
+"Elegibilidad" -> "Movimiento único" [label="elegible"];
+"Movimiento único" -> "Saldo / XP" [label=""];
+"Canje confirmado" -> "Bloqueo y saldo" [label=""];
+"Bloqueo y saldo" -> "Débito e inventario" [label="suficiente"];
+"Bloqueo y saldo" -> "Rechazo" [label="insuficiente"];
+"Débito e inventario" -> "Saldo / XP" [label="XP intacta"];
+}

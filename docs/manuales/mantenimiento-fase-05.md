@@ -1,0 +1,4 @@
+# Manual técnico
+Revisar Git y PROJECT_STATE antes de cambios; crear rama específica. Usar logs de Render con SUPABASE_ERROR y VERIFICATION_STAGE sin datos sensibles. Ante fallo 503 comprobar servicio, configuración autorizada y conexión; no desactivar controles. Ante 409 consultar horario/estado. Ante errores SQL verificar transacción, corregir mediante migración nueva si ya aplicada. Respaldar BD y Storage según procedimientos autorizados; probar restauración en entorno separado. Revocar y rotar secretos comprometidos mediante los paneles correspondientes. No guardar fotos ni tokens en incidencias.
+
+Antes de release revisar firma, versión, hash, actualización sobre APK anterior y recuperación. Política de conservación/eliminación de evidencias y procedimiento de solicitud de eliminación de cuenta aún pendientes de definir y validar; no afirmar eliminación automática.

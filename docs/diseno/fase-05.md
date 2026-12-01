@@ -1,0 +1,2 @@
+# Revisión de interfaz y accesibilidad
+Se conserva navegación inferior Inicio/Rutinas/Añadir/Tienda/Perfil y Material 3. La revisión estática confirma textos de estados, confirmaciones y descripciones de fotos; no demuestra contraste ni compatibilidad con TalkBack. Ejecutar I07 con texto aumentado, lectura de controles, foco, tamaño táctil y errores; registrar hallazgos. Sin capturas nuevas ni mediciones inventadas. Personalización gráfica, gráficos avanzados y paginación permanecen pendientes.

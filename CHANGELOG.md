@@ -67,3 +67,7 @@ Proxima fase: 04 - Gamificacion y sistema de puntos.
 
 ## Fase 04 — Candidata para pruebas
 Gamificación, migración 009, puntos, XP, rachas, estadísticas y canjes virtuales. 79 pruebas Node sin HTTP superadas en entorno de preparación; 4 HTTP, SQL y Android pendientes. No aprobada ni fusionada. Véase docs/desarrollo/fase-04.md.
+
+
+## Fase 05 — 29/11/2026
+Candidata documental sobre 4d2a26b63bb99ccaa412634ab5de79491aed25e7. Sin modificaciones de aplicación o migraciones. 79 pruebas superadas; cuatro archivos HTTP bloqueados por falta de dependencias. Validación integral I01–I09 pendiente; no aprobada ni fusionada.

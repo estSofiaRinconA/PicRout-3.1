@@ -1,6 +1,14 @@
 # PicRout 3.1
-Edición universitaria. Convierte tu día a día en tu mejor racha.
+Aplicación Android de rutinas, verificaciones asistidas y progreso personal. Fases 01–04 aprobadas; fase 05 documental candidata.
 
-Fase 01: Android Kotlin/Compose + API Node/Express + Supabase Auth y perfiles. Render remoto. No contiene rutinas ni IA todavía.
+Abrir frontend en Android Studio y la raíz en VS Code. Backend Node 22/Express en Render; Supabase Auth, PostgreSQL y Storage; adaptador REST Groq. Configuración privada local y variables de servidor fuera de Git.
 
-Abrir `frontend/` en Android Studio y raíz en VS Code. Ver `docs/manuales/instalacion-fase-01.md`. La configuración privada de Android reside en local.properties. El backend usa una clave anon de Supabase y el JWT individual para RLS, sin clave administrativa. No hay migración de cuentas anteriores.
+- Instalación: docs/manuales/instalacion-fase-05.md
+- Usuario: docs/manuales/usuario-fase-05.md
+- API: docs/api/fase-05.md
+- Arquitectura: docs/arquitectura/fase-05.md
+- Informe: docs/academico/PicRout-3.1-informe.docx
+- Pruebas: docs/pruebas/fase-05.md
+- Estado: PROJECT_STATE.md
+
+No se requiere migración nueva. Firma y distribución pendientes de fase 06.

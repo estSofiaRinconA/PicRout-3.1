@@ -1,0 +1,2 @@
+# Despliegue
+Render: servicio picrout-31-api, main, root backend, npm ci, npm start; health /api/v1/health. Supabase: Auth, PostgreSQL y Storage. La fase 05 no cambia código ejecutable ni configuración, por lo que no exige redeploy; el health conserva phase 4. Verificar desde CMD con curl --fail https://picrout-31-api.onrender.com/api/v1/health y health/db. No enviar claves ni JWT al chat. Fase 06 pendiente: APK firmado y publicación.
